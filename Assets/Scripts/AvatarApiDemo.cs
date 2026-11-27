@@ -25,7 +25,7 @@ public sealed class AvatarApiDemo : MonoBehaviour
     {
         loading = true;
         status = "Cargando avatar...";
-        string url = "https://api.dicebear.com/10.x/bottts/png?seed=" + UnityWebRequest.EscapeURL(seed);
+        string url = "https://api.dicebear.com/10.x/avataaars/png?seed=" + UnityWebRequest.EscapeURL(seed);
 
         using (UnityWebRequest request = UnityWebRequestTexture.GetTexture(url))
         {
