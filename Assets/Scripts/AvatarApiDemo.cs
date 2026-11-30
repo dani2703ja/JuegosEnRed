@@ -1,9 +1,10 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
+using Photon.Pun;
 
 // Prueba independiente: DiceBear genera un PNG distinto para cada seed.
-public sealed class AvatarApiDemo : MonoBehaviour
+public sealed class AvatarApiDemo : MonoBehaviourPunCallbacks
 {
     private Texture2D avatar;
     private string status = "Genera una imagen para tu perfil de jugador.";
@@ -12,20 +13,21 @@ public sealed class AvatarApiDemo : MonoBehaviour
 
     private void Start()
     {
-        GenerateAvatar();
+        StartCoroutine(DownloadAvatar(AvatarProfile.GetLocalSeed()));
+        AvatarProfile.PublishLocalSeed();
     }
 
     private void GenerateAvatar()
     {
         if (!loading)
-            StartCoroutine(DownloadAvatar(System.Guid.NewGuid().ToString("N")));
+            StartCoroutine(DownloadAvatar(AvatarProfile.ChangeLocalSeed()));
     }
 
     private IEnumerator DownloadAvatar(string seed)
     {
         loading = true;
         status = "Cargando avatar...";
-        string url = "https://api.dicebear.com/10.x/avataaars/png?seed=" + UnityWebRequest.EscapeURL(seed);
+        string url = AvatarProfile.GetAvatarUrl(seed);
 
         using (UnityWebRequest request = UnityWebRequestTexture.GetTexture(url))
         {
@@ -95,6 +97,11 @@ public sealed class AvatarApiDemo : MonoBehaviour
         GUILayout.Space(18f);
         GUILayout.EndScrollView();
         GUILayout.EndArea();
+    }
+
+    public override void OnJoinedRoom()
+    {
+        AvatarProfile.PublishLocalSeed();
     }
 
     private void OnDestroy()
